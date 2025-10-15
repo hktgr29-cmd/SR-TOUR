@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SR TOUR - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #F3F4F6; --bg-secondary: #FFFFFF; --text-primary: #111827;
+            --text-secondary: #6B7280; --accent-primary: #4F46E5; --accent-secondary: #10B981;
+            --border-color: #E5E7EB; --danger-color: #EF4444; --warning-color: #F59E0B;
+        }
+        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Poppins', sans-serif; }
+        .main-content { padding-top: 80px; padding-bottom: 40px; }
+        .section { display: none; } .section.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .app-header { background-color: var(--bg-secondary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .app-header .navbar-brand { font-weight: 700; color: var(--accent-primary); }
+        .app-header .nav-link { color: var(--text-secondary); font-weight: 500; }
+        .app-header .nav-link.active { color: var(--accent-primary); font-weight: 600; }
+        .login-container { max-width: 400px; margin: 15vh auto; }
+        .card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 0.75rem; }
+        .dash-card { text-align: center; padding: 1.5rem; }
+        .dash-card h1 { font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); }
+        .dash-card p { font-size: 1rem; color: var(--text-secondary); }
+        .form-control, .form-select { background-color: #F9FAFB; border: 1px solid var(--border-color); }
+        .form-control:focus, .form-select:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .btn-primary { background-color: var(--accent-primary); border: none; font-weight: 600; }
+        .control-menu .list-group-item.active { background-color: #EEF2FF; border-left: 4px solid var(--accent-primary); color: var(--accent-primary); font-weight: 600; }
+        .table img { width: 50px; height: 50px; object-fit: cover; border-radius: 0.5rem; }
+        #adminLoader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); display: flex; justify-content: center; align-items: center; z-index: 9999; }
+        .spinner-border { color: var(--accent-primary); }
+        h4.card-title { border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem; font-weight: 600; color: var(--accent-primary); }
+        .upload-status { font-size: 0.8rem; margin-top: 5px; color: var(--text-secondary); }
+        .badge.status-pending { background-color: var(--warning-color); }
+        .badge.status-approved { background-color: var(--accent-secondary); }
+        .badge.status-rejected { background-color: var(--danger-color); }
+    </style>
+</head>
+<body>
+
+    <div id="adminLoader" style="display: none;"><div class="spinner-border" role="status"></div></div>
+
+    <div id="auth-container">
+        <div id="admin-setup-section" style="display: none;">
+            <div class="container login-container"><div class="card"><div class="card-body p-4 p-md-5">
+                <h2 class="card-title text-center mb-4">Admin Account Setup</h2>
+                <p class="text-secondary text-center small">Create the first admin account for SR TOUR panel.</p>
+                <form id="adminSetupForm">
+                    <div class="mb-3"><label for="setupEmail" class="form-label">Admin Email</label><input type="email" class="form-control" id="setupEmail" required></div>
+                    <div class="mb-3"><label for="setupPassword" class="form-label">Password</label><input type="password" class="form-control" id="setupPassword" required minlength="6"></div>
+                    <div id="adminSetupStatus" class="mt-3"></div>
+                    <div class="d-grid mt-4"><button type="submit" class="btn btn-success fw-bold py-2">Create Admin Account</button></div>
+                </form>
+            </div></div></div>
+        </div>
+        <div id="admin-login-section" style="display: none;">
+            <div class="container login-container"><div class="card"><div class="card-body p-4 p-md-5">
+                <h2 class="card-title text-center mb-4">Admin Login</h2>
+                <form id="adminLoginForm">
+                    <div class="mb-3"><label for="adminEmail" class="form-label">Email</label><input type="email" class="form-control" id="adminEmail" required></div>
+                    <div class="mb-3"><label for="adminPassword" class="form-label">Password</label><input type="password" class="form-control" id="adminPassword" required></div>
+                    <div id="adminLoginStatus" class="mt-3"></div>
+                    <div class="d-grid mt-4"><button type="submit" class="btn btn-primary fw-bold py-2">Login</button></div>
+                </form>
+            </div></div></div>
+        </div>
+    </div>
+
+    <div id="admin-main-area" style="display: none;">
+        <header class="app-header fixed-top">
+             <nav class="navbar w-100">
+                <div class="container">
+                    <a class="navbar-brand" href="#">SR TOUR</a>
+                    <ul class="nav nav-pills">
+                        <li class="nav-item"><a class="nav-link active" href="#" data-section="dashboard-section">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-section="control-section">Controls</a></li>
+                    </ul>
+                    <button class="btn btn-outline-danger btn-sm" id="logoutBtn"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </div>
+            </nav>
+        </header>
+
+        <main class="main-content container">
+            <div id="globalStatus"></div>
+            <section id="dashboard-section" class="section"></section>
+            <section id="control-section" class="section"></section>
+        </main>
+    </div>
+
+    <!-- Modals for Manage actions -->
+    <div class="modal fade" id="manageUserModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="manageUserModalTitle">Manage User</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <p><strong>Email:</strong> <span id="modalUserEmail"></span></p>
+            <p><strong>Current Balance:</strong> ৳<span id="modalUserBalance"></span></p>
+            <hr>
+            <div class="mb-3">
+              <label for="balanceActionAmount" class="form-label">Amount (use '-' for subtraction)</label>
+              <input type="number" class="form-control" id="balanceActionAmount" placeholder="e.g., 50 or -20">
+            </div>
+            <div class="mb-3">
+                <label for="balanceActionType" class="form-label">Balance Type</label>
+                <select id="balanceActionType" class="form-select">
+                    <option value="balance">Main Balance</option>
+                    <option value="winningBalance">Winning Balance</option>
+                </select>
+            </div>
+            <input type="hidden" id="manageUserId">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="saveBalanceChangeBtn">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal fade" id="manageMatchModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header"><h5 class="modal-title" id="manageMatchModalTitle">Manage Match</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="mb-3"><label for="matchStatus" class="form-label">Status</label><select id="matchStatus" class="form-select"><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select></div>
+            <div class="mb-3"><label for="matchRoomId" class="form-label">Room ID</label><input type="text" class="form-control" id="matchRoomId"></div>
+            <div class="mb-3"><label for="matchRoomPass" class="form-label">Room Password</label><input type="text" class="form-control" id="matchRoomPass"></div>
+            <input type="hidden" id="manageMatchId">
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-primary" id="saveMatchChangeBtn">Save changes</button></div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, get, set, push, remove, serverTimestamp, update, increment } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        
+        // --- START: Firebase Configuration ---
+        // গুরুত্বপূর্ণ: আপনার Firebase প্রজেক্ট থেকে Web App এর কনফিগারেশনটি এখানে সঠিকভাবে কপি-পেস্ট করুন।
+        // কোনো ভুল থাকলে আপনার অ্যাপ কাজ করবে না এবং স্ক্রিনশটের মতো এরর দেখাবে।
+        const firebaseConfig = {
+  apiKey: "AIzaSyCk2kBdBNAsqO0OM4Q17maiEttJBftGSS4",
+  authDomain: "sr-tour-ae307.firebaseapp.com",
+  projectId: "sr-tour-ae307",
+  storageBucket: "sr-tour-ae307.firebasestorage.app", // এখানে .app হবে, .firebasestorage.app নয়। আমি এটিও ঠিক করে দিয়েছি।
+  messagingSenderId: "531658426167",
+  appId: "1:531658426167:web:7697e16520943142c63cb2",
+  // --- এই নতুন লাইনটি যোগ করা হয়েছে ---
+  databaseURL: "https://sr-tour-ae307-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+
+        // --- END: Firebase Configuration ---
+        const IMGBB_API_KEY = "52374940a6cadc3c3be0089b75399ec7";
+
+        let app, db, auth, manageUserModal, manageMatchModal;
+        
+        function initializeAdminPanel() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getDatabase(app);
+                auth = getAuth(app);
+                return true;
+            } catch (error) {
+                console.error("FIREBASE INITIALIZATION FAILED:", error);
+                document.body.innerHTML = `<div class="alert alert-danger m-4"><strong>Firebase Initialization Error!</strong><br>Please check if the firebaseConfig object is correct. <br><small>Error: ${error.message}</small></div>`;
+                return false;
+            }
+        }
+
+        const loader = document.getElementById('adminLoader');
+        const showLoader = (show) => loader.style.display = show ? 'flex' : 'none';
+        
+        function showStatus(message, type = 'success') {
+            const el = document.getElementById('globalStatus');
+            if (el) {
+                el.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+                window.scrollTo(0, 0);
+            }
+        }
+
+        if (initializeAdminPanel()) {
+            onAuthStateChanged(auth, async (user) => {
+                showLoader(true);
+                try {
+                    const configSnap = await get(ref(db, 'adminConfig'));
+                    const isSetupDone = configSnap.exists() && configSnap.val().setupComplete;
+                    const adminUid = isSetupDone ? configSnap.val().adminUid : null;
+
+                    if (user && isSetupDone && user.uid === adminUid) {
+                        document.getElementById('auth-container').style.display = 'none';
+                        document.getElementById('admin-main-area').style.display = 'block';
+                        showSection('dashboard-section');
+                    } else {
+                        if (user) await signOut(auth);
+                        document.getElementById('admin-main-area').style.display = 'none';
+                        document.getElementById('auth-container').style.display = 'block';
+                        document.getElementById('admin-login-section').style.display = isSetupDone ? 'block' : 'none';
+                        document.getElementById('admin-setup-section').style.display = isSetupDone ? 'none' : 'block';
+                    }
+                } catch (error) {
+                    document.body.innerHTML = `<div class="alert alert-danger m-4">Could not connect to Firebase. Check your internet connection and Firebase Realtime Database rules. Error: ${error.message}</div>`;
+                } finally {
+                    showLoader(false);
+                }
+            });
+
+            document.getElementById('adminLoginForm').addEventListener('submit', async e => {
+                e.preventDefault(); showLoader(true);
+                try {
+                    await signInWithEmailAndPassword(auth, e.target.adminEmail.value, e.target.adminPassword.value);
+                } catch (error) { document.getElementById('adminLoginStatus').innerHTML = `<div class="alert alert-danger">Login failed. Please check email and password.</div>`; }
+                finally { showLoader(false); }
+            });
+
+            document.getElementById('adminSetupForm').addEventListener('submit', async e => {
+                e.preventDefault(); showLoader(true);
+                const statusEl = document.getElementById('adminSetupStatus');
+                try {
+                    const cred = await createUserWithEmailAndPassword(auth, e.target.setupEmail.value, e.target.setupPassword.value);
+                    await set(ref(db, 'adminConfig'), { setupComplete: true, adminUid: cred.user.uid });
+                    statusEl.innerHTML = `<div class="alert alert-success">Admin account created! You will be redirected to login page.</div>`;
+                    setTimeout(() => window.location.reload(), 2000);
+                } catch (error) { statusEl.innerHTML = `<div class="alert alert-danger">Setup failed: ${error.message}</div>`; }
+                finally { showLoader(false); }
+            });
+
+            document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+            document.querySelectorAll('.app-header .nav-link').forEach(link => {
+                link.addEventListener('click', (e) => { e.preventDefault(); showSection(e.target.dataset.section); });
+            });
+        
+            function showSection(sectionId) {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.app-header .nav-link').forEach(l => l.classList.toggle('active', l.dataset.section === sectionId));
+                const target = document.getElementById(sectionId);
+                target.classList.add('active');
+                if (sectionId === 'dashboard-section') renderDashboard();
+                if (sectionId === 'control-section') renderControlPanel();
+            }
+        
+            async function renderDashboard() {
+                const section = document.getElementById('dashboard-section');
+                section.innerHTML = `<div class="text-center p-5"><div class="spinner-border"></div></div>`;
+                try {
+                    const [matchesSnap, usersSnap, promosSnap, categoriesSnap] = await Promise.all([
+                        get(ref(db, 'tournaments')), get(ref(db, 'users')), get(ref(db, 'promotions')), get(ref(db, 'games'))
+                    ]);
+                    section.innerHTML = `
+                        <h2 class="mb-4">Dashboard</h2>
+                        <div class="row">
+                            <div class="col-md-3 col-6 mb-4"><div class="card dash-card"><h1>${matchesSnap.size || 0}</h1><p>Total Matches</p></div></div>
+                            <div class="col-md-3 col-6 mb-4"><div class="card dash-card"><h1>${usersSnap.size || 0}</h1><p>Total Users</p></div></div>
+                            <div class="col-md-3 col-6 mb-4"><div class="card dash-card"><h1>${promosSnap.size || 0}</h1><p>Total Sliders</p></div></div>
+                            <div class="col-md-3 col-6 mb-4"><div class="card dash-card"><h1>${categoriesSnap.size || 0}</h1><p>Total Categories</p></div></div>
+                        </div>`;
+                } catch(e) {
+                    section.innerHTML = `<div class="alert alert-danger">Failed to load dashboard data. ${e.message}</div>`;
+                }
+            }
+        
+            async function renderControlPanel() {
+                const section = document.getElementById('control-section');
+                section.innerHTML = `
+                    <div class="row">
+                        <div class="col-lg-3 mb-4">
+                            <div class="card"><div class="list-group list-group-flush control-menu" id="controlMenu">
+                                <a href="#" class="list-group-item list-group-item-action active" data-pane="manageTransactions"><i class="bi bi-arrow-left-right me-2"></i> Transaction Requests</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-pane="manageUsers"><i class="bi bi-people-fill me-2"></i> Manage Users</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-pane="manageMatches"><i class="bi bi-trophy-fill me-2"></i> Manage Matches</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-pane="manageCategories"><i class="bi bi-grid-fill me-2"></i> Manage Categories</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-pane="manageSliders"><i class="bi bi-images me-2"></i> Manage Sliders</a>
+                                <a href="#" class="list-group-item list-group-item-action" data-pane="manageSettings"><i class="bi bi-gear-fill me-2"></i> App Settings</a>
+                            </div></div>
+                        </div>
+                        <div class="col-lg-9"><div id="managementPanesContainer"></div></div>
+                    </div>`;
+                renderManagementPane('manageTransactions');
+                document.getElementById('controlMenu').addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = e.target.closest('a');
+                    if (target) {
+                        document.querySelector('.control-menu a.active').classList.remove('active');
+                        target.classList.add('active');
+                        renderManagementPane(target.dataset.pane);
+                    }
+                });
+            }
+        
+            async function renderManagementPane(paneId) {
+                const paneContainer = document.getElementById('managementPanesContainer');
+                paneContainer.innerHTML = `<div class="card"><div class="card-body text-center p-5"><div class="spinner-border"></div></div></div>`;
+                let content = '';
+                
+                try {
+                    if (paneId === 'manageTransactions') {
+                        const [trxSnap, usersSnap] = await Promise.all([get(ref(db, 'transactions')), get(ref(db, 'users'))]);
+                        const usersData = usersSnap.val() || {};
+                        let rows = '';
+                        if (trxSnap.exists()) {
+                            trxSnap.forEach(s => {
+                                const trx = s.val();
+                                if (trx.status === 'pending') {
+                                    const user = usersData[trx.uid];
+                                    rows += `<tr>
+                                            <td>${user ? user.displayName : 'Unknown'}</td>
+                                            <td><span class="badge ${trx.type === 'deposit' ? 'bg-success' : 'bg-danger'}">${trx.type}</span></td>
+                                            <td>৳${trx.amount}</td>
+                                            <td>${trx.type === 'deposit' ? `TrxID: ${trx.trxId}` : `${trx.method}: ${trx.account}`}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-success approve-trx-btn" data-id="${s.key}" data-uid="${trx.uid}" data-amount="${trx.amount}" data-type="${trx.type}">Approve</button>
+                                                <button class="btn btn-sm btn-danger reject-trx-btn" data-id="${s.key}">Reject</button>
+                                            </td>
+                                        </tr>`;
+                                }
+                            });
+                        }
+                        content = `<div class="card"><div class="card-body"><h4 class="card-title">Pending Transaction Requests</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Details</th><th>Action</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center text-secondary">No pending requests.</td></tr>'}</tbody></table></div></div></div>`;
+                    }
+                    else if (paneId === 'manageUsers') {
+                        const snap = await get(ref(db, 'users'));
+                        let rows = '';
+                        if (snap.exists()) snap.forEach(s => {
+                            const user = s.val();
+                            rows += `<tr><td>${user.displayName}</td><td>${user.email}</td><td>${user.balance || 0}</td><td>${user.winningBalance || 0}</td><td><button class="btn btn-sm btn-outline-primary manage-user-btn" data-id="${s.key}"><i class="bi bi-pencil-square"></i> Manage</button></td></tr>`;
+                        });
+                        content = `<div class="card"><div class="card-body"><h4 class="card-title">All Users</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Email</th><th>Main Balance</th><th>Winnings</th><th>Action</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center text-secondary">No users found.</td></tr>'}</tbody></table></div></div></div>`;
+                    }
+                    else if (paneId === 'manageMatches') {
+                        const [gamesSnap, matchesSnap] = await Promise.all([get(ref(db, 'games')), get(ref(db, 'tournaments'))]);
+                        let categoryOptions = '', categoriesCache = {};
+                        if(gamesSnap.exists()) gamesSnap.forEach(s => { categoriesCache[s.key] = s.val().name; categoryOptions += `<option value="${s.key}">${s.val().name}</option>`; });
+                        let rows = '';
+                        if(matchesSnap.exists()) matchesSnap.forEach(s => {
+                            const data = s.val();
+                            rows += `<tr><td>${data.name}</td><td>${data.entryFee}</td><td>${categoriesCache[data.gameId] || 'N/A'}</td><td><span class="badge status-${data.status}">${data.status}</span></td><td><button class="btn btn-sm btn-outline-primary manage-match-btn" data-id="${s.key}">Manage</button> <button class="btn btn-sm btn-outline-danger delete-btn" data-type="tournaments" data-id="${s.key}"><i class="bi bi-trash"></i></button></td></tr>`;
+                        });
+                        content = `<div class="card mb-4"><div class="card-body"><h4 class="card-title">Add New Match</h4><form id="addForm"><div class="mb-2"><label>Category</label><select name="gameId" class="form-select" required>${categoryOptions}</select></div><div class="mb-2"><label>Name</label><input name="name" type="text" class="form-control" required></div><div class="row"><div class="col-6"><label>Fee</label><input name="entryFee" type="number" class="form-control" value="0" required></div><div class="col-6"><label>Prize</label><input name="prizePool" type="number" class="form-control" value="0" required></div></div><button type="submit" class="btn btn-primary mt-3">Add Match</button></form></div></div><div class="card"><div class="card-body"><h4 class="card-title">Existing Matches</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Fee</th><th>Category</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center text-secondary">No matches found.</td></tr>'}</tbody></table></div></div></div>`;
+                    }
+                    else if (paneId === 'manageCategories') {
+                        const snap = await get(ref(db, 'games'));
+                        let rows = '';
+                        if(snap.exists()) snap.forEach(s => rows += `<tr><td>${s.val().name}</td><td><img src="${s.val().imageUrl}"></td><td><button class="btn btn-sm btn-outline-danger delete-btn" data-type="games" data-id="${s.key}"><i class="bi bi-trash"></i></button></td></tr>`);
+                        content = `<div class="card mb-4"><div class="card-body"><h4 class="card-title">Add New Category</h4><form id="addForm"><div class="mb-2"><label>Name</label><input name="name" type="text" class="form-control" required></div><div class="mb-3"><label>Image</label><input name="image" type="file" class="form-control" required accept="image/*"><div class="upload-status"></div></div><button type="submit" class="btn btn-primary">Add Category</button></form></div></div><div class="card"><div class="card-body"><h4 class="card-title">Existing Categories</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Image</th><th>Action</th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="text-center text-secondary">No categories found.</td></tr>'}</tbody></table></div></div></div>`;
+                    } 
+                    else if (paneId === 'manageSliders') {
+                        const snap = await get(ref(db, 'promotions'));
+                        let rows = '';
+                        if(snap.exists()) snap.forEach(s => rows += `<tr><td><img src="${s.val().imageUrl}"></td><td><a href="${s.val().link}" target="_blank">${s.val().link}</a></td><td><button class="btn btn-sm btn-outline-danger delete-btn" data-type="promotions" data-id="${s.key}"><i class="bi bi-trash"></i></button></td></tr>`);
+                        content = `<div class="card mb-4"><div class="card-body"><h4 class="card-title">Add New Slider</h4><form id="addForm"><div class="mb-2"><label>Link (Optional)</label><input name="link" type="url" class="form-control" placeholder="https://example.com"></div><div class="mb-3"><label>Image</label><input name="image" type="file" class="form-control" required accept="image/*"><div class="upload-status"></div></div><button type="submit" class="btn btn-primary">Add Slider</button></form></div></div><div class="card"><div class="card-body"><h4 class="card-title">Existing Sliders</h4><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Image</th><th>Link</th><th>Action</th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="text-center text-secondary">No sliders found.</td></tr>'}</tbody></table></div></div></div>`;
+                    }
+                    else if (paneId === 'manageSettings') {
+                        const snap = await get(ref(db, 'settings'));
+                        const settings = snap.val() || {};
+                        content = `<div class="card"><div class="card-body"><h4 class="card-title">App Settings</h4><form id="settingsForm"><div class="mb-3"><label class="form-label">Support WhatsApp</label><input type="text" name="support_whatsapp" class="form-control" value="${settings.support_whatsapp || ''}"></div><div class="mb-3"><label class="form-label">Payment Info (bKash)</label><input type="text" name="payment_bkash" class="form-control" value="${settings.payment_bkash || ''}"></div><div class="mb-3"><label class="form-label">Payment Info (Nagad)</label><input type="text" name="payment_nagad" class="form-control" value="${settings.payment_nagad || ''}"></div><div class="mb-3"><label class="form-label">Minimum Withdraw</label><input type="number" name="min_withdraw" class="form-control" value="${settings.min_withdraw || 100}"></div><button type="submit" class="btn btn-primary">Save Settings</button></form></div></div>`;
+                    }
+                    
+                    paneContainer.innerHTML = content;
+                    attachPaneEventListeners(paneId);
+
+                } catch(e) { paneContainer.innerHTML = `<div class="alert alert-danger">Error rendering pane: ${e.message}</div>`; }
+            }
+            
+            function attachPaneEventListeners(paneId) {
+                const paneContainer = document.getElementById('managementPanesContainer');
+                const form = paneContainer.querySelector('#addForm, #settingsForm');
+                if (form) {
+                    form.onsubmit = async (e) => {
+                        e.preventDefault();
+                        showLoader(true);
+                        const formData = new FormData(e.target);
+                        const data = Object.fromEntries(formData.entries());
+                        
+                        try {
+                            if (form.id === 'settingsForm') {
+                                await set(ref(db, 'settings'), data);
+                                showStatus('Settings saved!', 'success');
+                            } else {
+                                const imageFile = data.image;
+                                if (imageFile && imageFile.size > 0) {
+                                    data.imageUrl = await uploadToImgBB(imageFile, e.target.querySelector('.upload-status'));
+                                }
+                                delete data.image;
+                                let dbPath = '';
+                                if (paneId === 'manageCategories') { dbPath = 'games'; data.active = true; }
+                                else if (paneId === 'manageSliders') dbPath = 'promotions';
+                                else if (paneId === 'manageMatches') {
+                                    dbPath = 'tournaments';
+                                    data.entryFee = Number(data.entryFee);
+                                    data.prizePool = Number(data.prizePool);
+                                    data.status = 'upcoming';
+                                    data.createdAt = serverTimestamp();
+                                }
+                                await push(ref(db, dbPath), data);
+                                showStatus('Item added!', 'success');
+                            }
+                            renderManagementPane(paneId);
+                        } catch (err) { showStatus(`Error: ${err.message}`, 'danger');
+                        } finally { showLoader(false); }
+                    };
+                }
+                paneContainer.onclick = async (e) => {
+                    const target = e.target;
+                    try {
+                        if (target.classList.contains('approve-trx-btn')) {
+                            showLoader(true);
+                            const { id, uid, amount, type } = target.dataset;
+                            const updates = {};
+                            updates[`transactions/${id}/status`] = 'approved';
+                            if (type === 'deposit') {
+                                updates[`users/${uid}/balance`] = increment(Number(amount));
+                            } else if (type === 'withdrawal') {
+                                const userSnap = await get(ref(db, `users/${uid}`));
+                                if (userSnap.val().winningBalance >= Number(amount)) {
+                                    updates[`users/${uid}/winningBalance`] = increment(-Number(amount));
+                                } else { throw new Error('Insufficient winning balance.'); }
+                            }
+                            await update(ref(db), updates);
+                            showStatus('Transaction approved!', 'success');
+                        } 
+                        else if (target.classList.contains('reject-trx-btn')) {
+                            showLoader(true);
+                            await update(ref(db, `transactions/${target.dataset.id}`), { status: 'rejected' });
+                            showStatus('Transaction rejected!', 'warning');
+                        }
+                        else if (target.closest('.manage-user-btn')) {
+                            const btn = target.closest('.manage-user-btn');
+                            const userSnap = await get(ref(db, `users/${btn.dataset.id}`));
+                            const user = userSnap.val();
+                            document.getElementById('modalUserEmail').textContent = user.email;
+                            document.getElementById('modalUserBalance').textContent = user.balance || 0;
+                            document.getElementById('manageUserId').value = btn.dataset.id;
+                            manageUserModal.show();
+                        }
+                        else if (target.closest('.manage-match-btn')) {
+                            const btn = target.closest('.manage-match-btn');
+                            const matchSnap = await get(ref(db, `tournaments/${btn.dataset.id}`));
+                            const match = matchSnap.val();
+                            document.getElementById('manageMatchModalTitle').textContent = `Manage: ${match.name}`;
+                            document.getElementById('matchStatus').value = match.status;
+                            document.getElementById('matchRoomId').value = match.room_id || '';
+                            document.getElementById('matchRoomPass').value = match.room_pass || '';
+                            document.getElementById('manageMatchId').value = btn.dataset.id;
+                            manageMatchModal.show();
+                        }
+                        else if (target.closest('.delete-btn')) {
+                            const btn = target.closest('.delete-btn');
+                            if (confirm('Are you sure you want to delete this?')) {
+                                showLoader(true);
+                                await remove(ref(db, `${btn.dataset.type}/${btn.dataset.id}`));
+                                showStatus('Item deleted!', 'danger');
+                            }
+                        } else { return; }
+                        renderManagementPane(paneId);
+                    } catch (err) { showStatus(`Action failed: ${err.message}`, 'danger');
+                    } finally { showLoader(false); }
+                };
+            }
+
+            async function uploadToImgBB(file, statusElement) {
+                if (statusElement) statusElement.textContent = 'Uploading...';
+                const formData = new FormData();
+                formData.append('image', file);
+                const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, { method: 'POST', body: formData });
+                if (!response.ok) throw new Error('Image upload failed.');
+                const result = await response.json();
+                if (result.success) {
+                    if (statusElement) statusElement.textContent = 'Upload complete!';
+                    return result.data.url;
+                } else { throw new Error(result.error.message); }
+            }
+            
+            document.addEventListener('DOMContentLoaded', () => {
+                manageUserModal = new bootstrap.Modal(document.getElementById('manageUserModal'));
+                manageMatchModal = new bootstrap.Modal(document.getElementById('manageMatchModal'));
+
+                document.getElementById('saveBalanceChangeBtn').onclick = async () => {
+                    const userId = document.getElementById('manageUserId').value;
+                    const amount = Number(document.getElementById('balanceActionAmount').value);
+                    const balanceType = document.getElementById('balanceActionType').value;
+                    if (!userId || !amount) return showStatus('Invalid amount or user.', 'danger');
+                    showLoader(true);
+                    try {
+                        const updates = {};
+                        updates[`users/${userId}/${balanceType}`] = increment(amount);
+                        await update(ref(db), updates);
+                        showStatus('Balance updated!', 'success');
+                        manageUserModal.hide();
+                        renderManagementPane('manageUsers');
+                    } catch(err) { showStatus(`Update failed: ${err.message}`, 'danger'); } 
+                    finally { showLoader(false); }
+                };
+
+                document.getElementById('saveMatchChangeBtn').onclick = async () => {
+                    const matchId = document.getElementById('manageMatchId').value;
+                    if (!matchId) return;
+                    showLoader(true);
+                    try {
+                        const updates = { status: document.getElementById('matchStatus').value, room_id: document.getElementById('matchRoomId').value, room_pass: document.getElementById('matchRoomPass').value };
+                        await update(ref(db, `tournaments/${matchId}`), updates);
+                        showStatus('Match details updated!', 'success');
+                        manageMatchModal.hide();
+                        renderManagementPane('manageMatches');
+                    } catch(err) { showStatus(`Update failed: ${err.message}`, 'danger'); }
+                    finally { showLoader(false); }
+                };
+            });
+        }
+    </script>
+</body>
+</html>

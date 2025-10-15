@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SR TOUR</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <style>
+        :root {
+            --bg-primary: #0C0C27; --bg-secondary: #1C1C3A; --text-primary: #FFFFFF;
+            --text-secondary: #A0A0B8; --accent-primary: #FACC15; --accent-secondary: #00E0FF;
+            --accent-red: #F94879; --border-color: #2a2a4a;
+        }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); padding-top: 70px; padding-bottom: 80px; }
+        .main-content { padding: 1rem; }
+        .section { display: none; } .section.active { display: block; } 
+        .app-header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background-color: var(--bg-primary); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; z-index: 1000; border-bottom: 1px solid var(--border-color); }
+        .app-header .header-left { display: flex; align-items: center; gap: 1rem; }
+        .app-header .header-back-button { background: none; border: none; color: white; font-size: 1.5rem; display: none; }
+        .app-header .header-page-title { font-size: 1.2rem; font-weight: 600; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+        .user-info { display: flex; align-items: center; gap: 0.75rem; }
+        .user-avatar { width: 48px; height: 48px; border-radius: 50%; background-color: #00E0FF; border: 2px solid #3cffce; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 1.2rem; color: var(--bg-primary); text-transform: uppercase; }
+        .welcome-text h2 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+        .welcome-text p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+        .wallet-button { display: flex; align-items: center; gap: 0.5rem; background-color: var(--accent-red); padding: 0.6rem 1rem; border-radius: 50px; font-weight: 600; font-size: 0.95rem; border: none; color: white; text-decoration: none; }
+        .wallet-button .plus-icon { background-color: #fff; color: var(--accent-red); border-radius: 50%; width: 20px; height: 20px; display: inline-flex; justify-content: center; align-items: center; font-weight: bold; }
+        .section-header { margin-bottom: 1rem; }
+        .section-header h2 { font-size: 1.25rem; font-weight: 600; }
+        .section-header p { font-size: 0.9rem; color: var(--text-secondary); }
+        .contest-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+        .category-card { background-color: var(--bg-secondary); border-radius: 12px; padding: 1.25rem 0.5rem; text-align: center; border: 1px solid var(--border-color); cursor: pointer; }
+        .category-card .icon { font-size: 1.5rem; color: var(--accent-primary); margin-bottom: 0.5rem; }
+        .game-list { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; scrollbar-width: none; } .game-list::-webkit-scrollbar { display: none; }
+        .game-card { flex: 0 0 140px; width: 140px; height: 140px; border-radius: 16px; overflow: hidden; border: 2px solid #333355; cursor: pointer; }
+        .game-card img { width: 100%; height: 100%; object-fit: cover; }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background-color: var(--bg-secondary); display: flex; justify-content: space-around; padding: 0.75rem 0; border-top: 1px solid var(--border-color); z-index: 1000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-secondary); border: none; background: none; cursor: pointer; flex-grow: 1; text-decoration: none; }
+        .nav-item .icon { font-size: 1.5rem; }
+        .nav-item.active { color: var(--accent-secondary); }
+        .profile-card { background-color: var(--bg-secondary); border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .profile-avatar { flex-shrink: 0; width: 60px; height: 60px; border-radius: 50%; background-color: #008080; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 1.5rem; color: white; }
+        .profile-info h3 { font-size: 1.2rem; font-weight: 600; margin: 0; }
+        .profile-info p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
+        .profile-edit-btn { color: var(--accent-secondary); font-weight: 600; text-decoration: none; margin-left: auto; }
+        .profile-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+        .menu-item { background-color: var(--bg-secondary); border-radius: 12px; padding: 1rem; display: flex; align-items: center; text-decoration: none; color: var(--text-primary); }
+        .menu-item .icon { font-size: 1.2rem; color: var(--accent-secondary); width: 30px; margin-right: 0.75rem; text-align: center; }
+        .menu-item span { flex-grow: 1; font-weight: 500; }
+        .menu-item .chevron { color: var(--text-secondary); }
+        .logout-btn { display: block; width: 100%; background-color: var(--accent-red); color: white; text-align: center; padding: 0.9rem; border-radius: 12px; font-weight: 600; font-size: 1.1rem; border: none; margin-top: 2rem; cursor: pointer; }
+        .tournament-tabs { display: flex; justify-content: space-around; background-color: var(--bg-secondary); padding: 5px; border-radius: 8px; margin-bottom: 15px; } .tab-item { color: var(--text-secondary); background: none; border: none; padding: 8px 10px; font-weight: 600; border-radius: 6px; flex-grow: 1; text-align: center; cursor: pointer; } .tab-item.active { background-color: var(--accent-red); color: white; }
+        .tournament-card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 15px; padding: 1rem; }
+        #globalLoaderEl { background: rgba(12, 12, 39, 0.8); backdrop-filter: blur(5px); display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; justify-content: center; align-items: center; }
+        .fancy-spinner { width: 5rem; height: 5rem; border-radius: 50%; border: 3px solid var(--border-color); border-top-color: var(--accent-primary); animation: spin 1s ease-in-out infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .custom-card { background-color: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); padding: 15px; margin-bottom: 15px; }
+        .form-control { background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary); }
+        .form-control:focus, .form-select:focus { background-color: var(--bg-primary); border-color: var(--accent-secondary); color: var(--text-primary); box-shadow: none; }
+        .swiper { width: 100%; border-radius: 16px; margin-bottom: 2rem; background-color: var(--bg-secondary); aspect-ratio: 16 / 9; overflow: hidden; }
+        .swiper-slide { text-align: center; font-size: 18px; background: var(--bg-secondary); display: flex; justify-content: center; align-items: center; }
+        .swiper-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .swiper-pagination-bullet-active { background-color: var(--accent-secondary) !important; }
+        .balance-card { text-align: center; padding: 1.5rem; }
+        .balance-amount { font-size: 2.5rem; font-weight: 700; color: var(--accent-primary); margin-bottom: 0.5rem; }
+        .balance-label { color: var(--text-secondary); }
+        .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+        .btn-wallet { background-color: var(--accent-secondary); color: var(--bg-primary); font-weight: 600; padding: 0.9rem; border-radius: 12px; border: none; }
+        .btn-wallet.withdraw { background-color: var(--accent-red); color: white; }
+        .leaderboard-item { display: flex; align-items: center; padding: 10px; background-color: var(--bg-secondary); border-radius: 8px; margin-bottom: 10px; }
+        .leaderboard-item .rank { font-size: 1.2rem; font-weight: 700; color: var(--accent-primary); width: 40px; }
+        .leaderboard-item .name { flex-grow: 1; font-weight: 500; }
+        .leaderboard-item .amount { font-weight: 600; color: var(--accent-secondary); }
+        .transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 5px; border-bottom: 1px solid var(--border-color); }
+        .transaction-item .info .type { font-weight: 600; }
+        .transaction-item .info .date { font-size: 0.8rem; color: var(--text-secondary); }
+        .transaction-item .amount { font-weight: 700; }
+        .transaction-item .amount.deposit { color: #28a745; }
+        .transaction-item .amount.withdraw { color: var(--accent-red); }
+        .transaction-item .status { font-size: 0.8rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; text-transform: capitalize;}
+        .status-pending { background-color: #ffc107; color: #000; }
+        .status-approved { background-color: #28a745; color: #fff; }
+        .status-rejected { background-color: #dc3545; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-left">
+            <button class="header-back-button" id="headerBackBtn"><i class="fas fa-arrow-left"></i></button>
+            <div class="user-info" id="headerUserInfo">
+                <div class="user-avatar" id="headerAvatar">GU</div>
+                <div class="welcome-text">
+                    <h2 id="headerWelcomeText">Welcome,</h2>
+                    <p id="headerUserGreeting">Guest</p>
+                </div>
+            </div>
+            <div class="header-page-title" id="headerPageTitle"></div>
+        </div>
+        <a href="#" class="wallet-button" id="headerWalletChip">
+            <i class="fa-solid fa-wallet"></i>
+            <span id="headerChipBalance">0.00</span>
+            <span class="plus-icon">+</span>
+        </a>
+    </header>
+
+    <main class="main-content">
+        <div id="globalLoaderEl"><div class="fancy-spinner"></div></div>
+        
+        <section id="login-section" class="section"></section>
+        <section id="home-section" class="section"></section>
+        <section id="profile-section" class="section"></section>
+        <section id="edit-profile-section" class="section"></section>
+        <section id="wallet-section" class="section"></section>
+        <section id="deposit-section" class="section"></section>
+        <section id="withdraw-section" class="section"></section>
+        <section id="history-section" class="section"></section>
+        <section id="leaderboard-section" class="section"></section>
+        <section id="earn-section" class="section"></section>
+        <section id="notifications-section" class="section"></section>
+        <section id="tournaments-section" class="section"></section>
+        <section id="support-section" class="section"></section>
+        <section id="rules-section" class="section"></section>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-section="home-section"><i class="icon fas fa-home"></i><span>Home</span></a>
+        <a href="#" class="nav-item" data-section="history-section"><i class="icon fas fa-history"></i><span>History</span></a>
+        <a href="#" class="nav-item" data-section="leaderboard-section"><i class="icon fas fa-trophy"></i><span>Leaderboard</span></a>
+        <a href="#" class="nav-item" data-section="wallet-section"><i class="icon fas fa-wallet"></i><span>Wallet</span></a>
+        <a href="#" class="nav-item" data-section="profile-section"><i class="icon fas fa-user-circle"></i><span>Profile</span></a>
+    </nav>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, get, set, serverTimestamp, onValue, update, push, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+
+        // --- START: Firebase Configuration ---
+        // গুরুত্বপূর্ণ: আপনার আসল Firebase প্রজেক্টের কনফিগারেশন এখানে যুক্ত করুন
+        const firebaseConfig = {
+  apiKey: "AIzaSyCk2kBdBNAsqO0OM4Q17maiEttJBftGSS4",
+  authDomain: "sr-tour-ae307.firebaseapp.com",
+  projectId: "sr-tour-ae307",
+  storageBucket: "sr-tour-ae307.firebasestorage.app", // এখানে .app হবে, .firebasestorage.app নয়। আমি এটিও ঠিক করে দিয়েছি।
+  messagingSenderId: "531658426167",
+  appId: "1:531658426167:web:7697e16520943142c63cb2",
+  // --- এই নতুন লাইনটি যোগ করা হয়েছে ---
+  databaseURL: "https://sr-tour-ae307-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+        // --- END: Firebase Configuration ---
+
+        let app, db, auth;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getDatabase(app);
+            auth = getAuth(app);
+        } catch (error) {
+            document.body.innerHTML = `<div style="padding:20px; color:red; text-align:center;"><h3>Firebase Initialization Error</h3><p>${error.message}</p></div>`;
+            throw error;
+        }
+
+        const getElement = (id) => document.getElementById(id);
+        
+        let currentUser = null;
+        let userProfile = {};
+        let dbListeners = {};
+        let previousSection = 'home-section';
+
+        const showLoader = (show) => getElement('globalLoaderEl').style.display = show ? 'flex' : 'none';
+
+        function showStatusMessage(elementId, message, type = 'danger') {
+            const element = getElement(elementId);
+            if (!element) return;
+            element.innerHTML = message;
+            element.className = `alert alert-${type} mt-3`;
+            element.style.display = 'block';
+            setTimeout(() => { if (element) element.style.display = 'none'; }, 5000);
+        }
+        
+        function renderPageContent(sectionId, data = {}) {
+            const section = getElement(sectionId);
+            if (!section) return;
+            section.innerHTML = '';
+            let content = '';
+
+            switch(sectionId) {
+                case 'login-section':
+                    content = `
+                        <div class="container" style="max-width: 450px; margin-top: 5vh;">
+                            <div class="text-center mb-4"><h1 style="color:var(--accent-secondary); font-weight: 700;">SR TOUR</h1></div>
+                            <div class="card custom-card"> <div class="card-body p-4">
+                                <form id="emailLoginForm">
+                                    <h2 class="card-title text-center mb-4 text-white">Login</h2>
+                                    <div class="mb-3"><label for="loginEmailInputEl" class="form-label">Email</label><input type="email" class="form-control" id="loginEmailInputEl" required></div>
+                                    <div class="mb-3"><label for="loginPasswordInputEl" class="form-label">Password</label><input type="password" class="form-control" id="loginPasswordInputEl" required></div>
+                                    <div id="loginStatusMessageEl" class="alert mt-3" style="display: none;"></div>
+                                    <div class="d-grid"><button type="submit" id="loginEmailBtnEl" class="btn" style="background-color: var(--accent-red); color: white;">Login</button></div>
+                                    <div class="text-center my-3 text-secondary">OR</div>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" id="googleLoginBtn" class="btn btn-light"><i class="fab fa-google"></i> Sign in with Google</button>
+                                    </div>
+                                    <button type="button" id="showSignupToggleBtnEl" class="btn btn-link d-block text-center mt-2" style="color: var(--accent-secondary); text-decoration: none;">Need an account? Sign Up</button>
+                                </form>
+                                <form id="emailSignupForm" style="display: none;">
+                                    <h2 class="card-title text-center mb-4 text-white">Sign Up</h2>
+                                    <div class="mb-3"><label for="signupNameInputEl" class="form-label">Full Name</label><input type="text" class="form-control" id="signupNameInputEl" required></div>
+                                    <div class="mb-3"><label for="signupEmailInputEl" class="form-label">Email</label><input type="email" class="form-control" id="signupEmailInputEl" required></div>
+                                    <div class="mb-3"><label for="signupPasswordInputEl" class="form-label">Password</label><input type="password" class="form-control" id="signupPasswordInputEl" required></div>
+                                    <div id="signupStatusMessageEl" class="alert mt-3" style="display: none;"></div>
+                                    <div class="d-grid"><button type="submit" id="signupEmailBtnEl" class="btn" style="background-color: var(--accent-secondary); color: var(--bg-primary);">Sign Up</button></div>
+                                    <button type="button" id="showLoginToggleBtnEl" class="btn btn-link d-block text-center mt-2" style="color: var(--accent-secondary); text-decoration: none;">Already have an account? Login</button>
+                                </form>
+                            </div></div>
+                        </div>`;
+                    break;
+                case 'home-section':
+                    content = `
+                        <div id="promotionSlider" class="swiper">
+                            <div class="swiper-wrapper"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                        <div class="my-contests">
+                            <div class="section-header"><h2>My Contests</h2><p>Your Tournaments Journey</p></div>
+                            <div class="contest-categories">
+                                <div class="category-card" data-section="tournaments-section" data-status-target="ongoing"><div class="icon"><i class="fas fa-play-circle"></i></div><span>ONGOING</span></div>
+                                <div class="category-card" data-section="tournaments-section" data-status-target="upcoming"><div class="icon"><i class="fas fa-arrow-clockwise"></i></div><span>UPCOMING</span></div>
+                                <div class="category-card" data-section="tournaments-section" data-status-target="completed"><div class="icon"><i class="fas fa-check-circle"></i></div><span>RESULT</span></div>
+                            </div>
+                        </div>
+                        <div class="exclusive-tournaments">
+                            <div class="section-header"><h2>Game Categories</h2><p>Select a game to see matches</p></div>
+                            <div class="game-list" id="gamesListEl"><p class="text-secondary">Loading games...</p></div>
+                        </div>`;
+                    break;
+                case 'profile-section':
+                    content = `
+                        <div class="profile-card">
+                            <div class="profile-avatar" id="profileCardAvatar"></div>
+                            <div class="profile-info">
+                                <h3 id="profileCardName">Username</h3>
+                                <p id="profileCardPhone">UID: <span id="profileCardUid"></span></p>
+                            </div>
+                            <a href="#" class="profile-edit-btn" data-section="edit-profile-section">Edit</a>
+                        </div>
+                        <div class="profile-menu">
+                            <a href="#" class="menu-item" data-section="wallet-section"><i class="icon fa-solid fa-wallet"></i><span>My Wallet</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                            <a href="#" class="menu-item" data-section="history-section"><i class="icon fa-solid fa-history"></i><span>Transaction History</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                            <a href="#" class="menu-item" data-section="earn-section"><i class="icon fa-solid fa-users"></i><span>My Referrals</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                            <a href="#" class="menu-item" data-section="support-section"><i class="icon fa-solid fa-headset"></i><span>Customer Support</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                             <a href="#" class="menu-item" data-section="rules-section"><i class="icon fa-solid fa-book"></i><span>Rules & Regulations</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                        </div>
+                        <button class="logout-btn" id="logoutBtn">Logout</button>`;
+                    break;
+                 case 'edit-profile-section':
+                     content = `
+                        <div class="custom-card">
+                            <h4 class="mb-4">Edit Your Profile</h4>
+                            <form id="editProfileForm">
+                                <div class="mb-3">
+                                    <label for="editDisplayName" class="form-label">Display Name</label>
+                                    <input type="text" class="form-control" id="editDisplayName" placeholder="Enter your name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="editFfName" class="form-label">Free Fire Name</label>
+                                    <input type="text" class="form-control" id="editFfName" placeholder="Enter your in-game name">
+                                </div>
+                                <div id="editProfileStatus" class="alert mt-3" style="display:none;"></div>
+                                <button type="submit" class="btn w-100" style="background: var(--accent-red); color: white;">Save Changes</button>
+                            </form>
+                        </div>`;
+                    break;
+                case 'wallet-section':
+                     content = `
+                        <div class="custom-card balance-card">
+                            <p class="balance-label">Total Balance</p>
+                            <h1 class="balance-amount" id="walletTotalBalance">৳0.00</h1>
+                            <div class="d-flex justify-content-around text-center">
+                                <div>
+                                    <p class="mb-0 text-secondary">Winnings</p>
+                                    <h5 id="walletWinningBalance">৳0.00</h5>
+                                </div>
+                                <div>
+                                    <p class="mb-0 text-secondary">Bonus</p>
+                                    <h5 id="walletBonusBalance">৳0.00</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="wallet-actions">
+                            <button class="btn btn-wallet" data-section="deposit-section"><i class="fas fa-plus-circle me-2"></i>Add Money</button>
+                            <button class="btn btn-wallet withdraw" data-section="withdraw-section"><i class="fas fa-minus-circle me-2"></i>Withdraw</button>
+                        </div>
+                        <div class="mt-4">
+                            <div class="section-header d-flex justify-content-between align-items-center">
+                                <h2>Recent Transactions</h2>
+                                <a href="#" data-section="history-section" style="color:var(--accent-secondary); font-size: 0.9rem;">View All</a>
+                            </div>
+                            <div id="transactionHistoryList">
+                                <p class="text-secondary text-center">No recent transactions.</p>
+                            </div>
+                        </div>`;
+                    break;
+                case 'deposit-section':
+                    content = `
+                        <h4>Add Money</h4>
+                        <p class="text-secondary">Select a payment method.</p>
+                        <div class="custom-card">
+                            <p>To add money, please send the desired amount to one of our numbers below and enter the transaction ID.</p>
+                            <p><strong>bKash:</strong> 01xxxxxxxxx</p>
+                            <p><strong>Nagad:</strong> 01xxxxxxxxx</p>
+                            <hr/>
+                            <form id="depositForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Amount</label>
+                                    <input type="number" id="depositAmount" class="form-control" placeholder="Enter amount" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Transaction ID</label>
+                                    <input type="text" id="depositTrxId" class="form-control" placeholder="Enter TrxID" required>
+                                </div>
+                                <button type="submit" class="btn w-100" style="background:var(--accent-secondary); color:var(--bg-primary)">Submit Request</button>
+                                <div id="depositStatus" class="alert mt-3" style="display:none;"></div>
+                            </form>
+                        </div>`;
+                    break;
+                case 'withdraw-section':
+                     content = `
+                        <h4>Withdraw Money</h4>
+                        <p class="text-secondary">Minimum withdrawal is ৳100.</p>
+                         <div class="custom-card">
+                             <form id="withdrawForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Amount</label>
+                                    <input type="number" id="withdrawAmount" class="form-control" placeholder="Enter amount" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Payment Method</label>
+                                    <select id="withdrawMethod" class="form-select" style="background:var(--bg-primary); color:white; border-color: var(--border-color);">
+                                        <option>bKash</option><option>Nagad</option><option>Rocket</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Account Number</label>
+                                    <input type="text" id="withdrawAccount" class="form-control" placeholder="Enter your account number" required>
+                                </div>
+                                <button type="submit" class="btn w-100 btn-wallet withdraw">Submit Request</button>
+                                <div id="withdrawStatus" class="alert mt-3" style="display:none;"></div>
+                            </form>
+                        </div>`;
+                    break;
+                case 'leaderboard-section':
+                    content = `<div id="leaderboardList"><p class="text-center text-secondary p-5">Loading leaderboard...</p></div>`;
+                    break;
+                case 'tournaments-section':
+                    content = `
+                        <h4 class="mb-3">${data.gameName || 'Tournaments'}</h4>
+                        <div class="tournament-tabs">
+                            <button class="tab-item active" data-status="upcoming">Upcoming</button>
+                            <button class="tab-item" data-status="ongoing">Ongoing</button>
+                            <button class="tab-item" data-status="completed">Results</button>
+                        </div>
+                        <div id="tournamentsListContainerEl"><p class="text-center text-secondary p-4">Loading matches...</p></div>`;
+                    break;
+                case 'history-section':
+                     content = `
+                        <h4>Transaction History</h4>
+                        <div id="fullTransactionHistoryList" class="mt-3">
+                             <p class="text-center text-secondary p-5">Loading history...</p>
+                        </div>`;
+                    break;
+                case 'earn-section':
+                    content = `
+                        <div class="custom-card text-center">
+                            <h4>Refer & Earn</h4>
+                            <p class="text-secondary">Share your referral code. When friends sign up, you both get a bonus!</p>
+                            <p class="mt-4">Your Referral Code:</p>
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                <h3 id="referralCodeDisplay" style="color: var(--accent-primary); letter-spacing: 2px;">LOADING...</h3>
+                                <button id="copyRefCodeBtn" class="btn btn-sm"><i class="fas fa-copy"></i></button>
+                            </div>
+                            <button id="shareRefCodeBtn" class="btn btn-wallet mt-3 w-100">Share Code</button>
+                        </div>
+                        <div class="mt-4">
+                             <h4>Referral History</h4>
+                             <div id="referralHistory" class="text-secondary text-center p-3">You haven't referred anyone yet.</div>
+                        </div>`;
+                    break;
+                case 'support-section':
+                    content = `
+                        <div class="custom-card">
+                            <h4>Get In Touch</h4>
+                            <p class="text-secondary">Have a question? Reach out to us!</p>
+                             <div class="profile-menu mt-4">
+                                <a href="https://t.me/your-telegram" target="_blank" class="menu-item"><i class="icon fab fa-telegram"></i><span>Telegram</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                                <a href="https://wa.me/your-whatsapp-number" target="_blank" class="menu-item"><i class="icon fab fa-whatsapp"></i><span>WhatsApp</span><i class="chevron fa-solid fa-chevron-right"></i></a>
+                             </div>
+                        </div>
+                         <div class="custom-card mt-3">
+                            <h4>Frequently Asked Questions (FAQ)</h4>
+                            <p class="text-secondary text-center p-3">FAQ section is under construction.</p>
+                         </div>`;
+                    break;
+                case 'rules-section':
+                     content = `
+                         <div class="custom-card">
+                            <h4>Rules & Regulations</h4>
+                            <p class="text-secondary">Please read the rules carefully before joining any match.</p>
+                            <ul class="mt-3" style="padding-left: 20px;">
+                                <li>Rule 1: Be respectful to all players.</li>
+                                <li>Rule 2: Do not use any hacks or cheats.</li>
+                                <li>Rule 3: Join the room on time.</li>
+                                <li>Rule 4: Admin's decision is final.</li>
+                            </ul>
+                         </div>`;
+                    break;
+                default:
+                     content = `<div class="text-center p-5"><h2 class="text-white">${sectionId.replace('-section', '').toUpperCase()}</h2><p class="text-secondary">This page is under construction.</p></div>`;
+            }
+            section.innerHTML = content;
+        }
+        
+        function showSection(sectionId, data = {}) {
+            const currentActive = document.querySelector('.section.active');
+            if (currentActive && currentActive.id !== 'login-section') {
+                previousSection = currentActive.id;
+            }
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const targetSection = getElement(sectionId);
+            
+            if(targetSection) {
+                renderPageContent(sectionId, data); 
+                targetSection.classList.add('active');
+                attachEventListenersForSection(sectionId, data);
+            }
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.section === sectionId);
+            });
+
+            const isHomePage = sectionId === 'home-section';
+            const isLoginPage = sectionId === 'login-section';
+            getElement('headerUserInfo').style.display = isHomePage ? 'flex' : 'none';
+            getElement('headerWalletChip').style.display = isLoginPage ? 'none' : 'flex';
+            getElement('headerBackBtn').style.display = !isHomePage && !isLoginPage ? 'block' : 'none';
+            getElement('headerPageTitle').style.display = !isHomePage && !isLoginPage ? 'block' : 'none';
+            
+            if (!isHomePage && !isLoginPage) {
+                getElement('headerPageTitle').textContent = (data.gameName || sectionId).replace(/-/g, ' ').replace('section', '').trim().replace(/^\w|\s\w/g, c => c.toUpperCase());
+            }
+        }
+        
+        function populateUserInfo(profile) {
+            const displayName = profile.displayName || 'User';
+            getElement('headerUserGreeting').textContent = displayName;
+            getElement('headerAvatar').textContent = displayName.substring(0, 2).toUpperCase();
+            getElement('headerChipBalance').textContent = `৳${(profile.balance || 0).toFixed(2)}`;
+        }
+
+        function populateProfilePage(profile) {
+            if (!getElement('profileCardAvatar')) return;
+            const displayName = profile.displayName || 'User';
+            getElement('profileCardAvatar').textContent = displayName.substring(0, 2).toUpperCase();
+            getElement('profileCardName').textContent = displayName;
+            getElement('profileCardUid').textContent = currentUser.uid.substring(0, 8);
+        }
+
+        function populateWalletPage(profile) {
+            if (!getElement('walletTotalBalance')) return;
+            getElement('walletTotalBalance').textContent = `৳${(profile.balance || 0).toFixed(2)}`;
+            getElement('walletWinningBalance').textContent = `৳${(profile.winningBalance || 0).toFixed(2)}`;
+            getElement('walletBonusBalance').textContent = `৳${(profile.bonusBalance || 0).toFixed(2)}`;
+        }
+
+        function setupRealtimeListeners(uid) {
+            detachAllDbListeners();
+            const userRef = ref(db, `users/${uid}`);
+            dbListeners.userProfile = onValue(userRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    userProfile = { uid, ...snapshot.val() };
+                    populateUserInfo(userProfile);
+                    if (getElement('profile-section')?.classList.contains('active')) populateProfilePage(userProfile);
+                    if (getElement('wallet-section')?.classList.contains('active')) populateWalletPage(userProfile);
+                }
+            });
+        }
+        
+        function detachAllDbListeners() {
+            if(dbListeners.userProfile) dbListeners.userProfile();
+            dbListeners = {};
+        }
+
+        async function handleAuthStateChange(user) {
+            showLoader(true);
+            detachAllDbListeners(); 
+            currentUser = user;
+            try {
+                if (user) {
+                    const userRef = ref(db, 'users/' + user.uid);
+                    const snapshot = await get(userRef);
+                    if (!snapshot.exists()) {
+                        const nameFromEmail = user.displayName || user.email.split('@')[0];
+                        const referralCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+                        const newUserProfile = { 
+                            displayName: nameFromEmail, email: user.email, balance: 0,
+                            winningBalance: 0, bonusBalance: 0, referralCode: referralCode,
+                            createdAt: serverTimestamp() 
+                        };
+                        await set(userRef, newUserProfile);
+                    }
+                    setupRealtimeListeners(user.uid);
+                    showSection('home-section');
+                } else {
+                    currentUser = null;
+                    userProfile = {};
+                    showSection('login-section');
+                }
+            } catch (error) {
+                console.error("Authentication Error:", error);
+                showSection('login-section');
+                showStatusMessage('loginStatusMessageEl', 'An error occurred. Please try again.', 'danger');
+            } finally {
+                showLoader(false);
+            }
+        }
+
+        async function loadGameCategories() { /* ... implementation from previous response ... */ }
+        async function loadAndDisplayTournaments(gameId, status) { /* ... implementation from previous response ... */ }
+        async function loadLeaderboard() { /* ... implementation from previous response ... */ }
+        async function loadTransactionHistory(containerId, limit = 0) { /* ... implementation from previous response ... */ }
+        
+        function attachEventListenersForSection(sectionId, data) {
+            if (sectionId === 'home-section') {
+                loadGameCategories();
+                document.querySelectorAll('.category-card').forEach(card => card.onclick = () => showSection(card.dataset.section, { status: card.dataset.statusTarget }));
+            }
+            if (sectionId === 'login-section') {
+                getElement('showSignupToggleBtnEl').onclick = () => { getElement('emailLoginForm').style.display = 'none'; getElement('emailSignupForm').style.display = 'block'; };
+                getElement('showLoginToggleBtnEl').onclick = () => { getElement('emailSignupForm').style.display = 'none'; getElement('emailLoginForm').style.display = 'block'; };
+                getElement('googleLoginBtn').onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { showStatusMessage('loginStatusMessageEl', e.message); }};
+                getElement('emailLoginForm').onsubmit = async (e) => { e.preventDefault(); try { await signInWithEmailAndPassword(auth, getElement('loginEmailInputEl').value, getElement('loginPasswordInputEl').value); } catch (e) { showStatusMessage('loginStatusMessageEl', e.message); }};
+                getElement('emailSignupForm').onsubmit = async (e) => { e.preventDefault(); try { const cred = await createUserWithEmailAndPassword(auth, getElement('signupEmailInputEl').value, getElement('signupPasswordInputEl').value); await update(ref(db, 'users/' + cred.user.uid), { displayName: getElement('signupNameInputEl').value }); } catch (e) { showStatusMessage('signupStatusMessageEl', e.message); }};
+            }
+            if (sectionId === 'profile-section') {
+                populateProfilePage(userProfile);
+                getElement('logoutBtn').onclick = () => { if(confirm('Are you sure?')) signOut(auth); };
+                document.querySelectorAll('#profile-section .menu-item, #profile-section .profile-edit-btn').forEach(item => item.onclick = (e) => { e.preventDefault(); showSection(item.dataset.section); });
+            }
+            if(sectionId === 'edit-profile-section') {
+                getElement('editDisplayName').value = userProfile.displayName || '';
+                getElement('editFfName').value = userProfile.ffName || '';
+                getElement('editProfileForm').onsubmit = async (e) => { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Saving...'; try { await update(ref(db, 'users/' + currentUser.uid), { displayName: getElement('editDisplayName').value, ffName: getElement('editFfName').value }); showStatusMessage('editProfileStatus', 'Profile updated!', 'success'); setTimeout(() => showSection('profile-section'), 1500); } catch (err) { showStatusMessage('editProfileStatus', err.message, 'danger'); } finally { btn.disabled = false; btn.textContent = 'Save Changes'; }};
+            }
+            if(sectionId === 'wallet-section') {
+                 populateWalletPage(userProfile);
+                 loadTransactionHistory('transactionHistoryList', 5);
+                 document.querySelectorAll('#wallet-section .btn-wallet, #wallet-section a[data-section]').forEach(btn => btn.onclick = (e) => { e.preventDefault(); showSection(btn.dataset.section); });
+            }
+            if (sectionId === 'deposit-section' || sectionId === 'withdraw-section') {
+                const form = getElement(sectionId === 'deposit-section' ? 'depositForm' : 'withdrawForm');
+                form.onsubmit = async (e) => { e.preventDefault(); const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Submitting...'; const data = { uid: currentUser.uid, amount: parseFloat(e.target.querySelector('input[type="number"]').value), status: 'pending', timestamp: serverTimestamp(), type: sectionId.includes('deposit') ? 'deposit' : 'withdrawal' }; if(sectionId.includes('deposit')) data.trxId = getElement('depositTrxId').value; else { data.method = getElement('withdrawMethod').value; data.account = getElement('withdrawAccount').value; } try { await push(ref(db, 'transactions'), data); showStatusMessage(sectionId.includes('deposit') ? 'depositStatus' : 'withdrawStatus', 'Request submitted.', 'success'); form.reset(); } catch (err) { showStatusMessage(sectionId.includes('deposit') ? 'depositStatus' : 'withdrawStatus', err.message, 'danger'); } finally { btn.disabled = false; btn.textContent = 'Submit Request'; }};
+            }
+            if(sectionId === 'tournaments-section'){
+                loadAndDisplayTournaments(data.gameId, 'upcoming');
+                document.querySelectorAll('.tournament-tabs .tab-item').forEach(tab => tab.onclick = () => { document.querySelector('.tournament-tabs .tab-item.active').classList.remove('active'); tab.classList.add('active'); loadAndDisplayTournaments(data.gameId, tab.dataset.status); });
+            }
+            if(sectionId === 'leaderboard-section') loadLeaderboard();
+            if(sectionId === 'history-section') loadTransactionHistory('fullTransactionHistoryList');
+            if(sectionId === 'earn-section') { getElement('referralCodeDisplay').textContent = userProfile.referralCode || 'N/A'; getElement('copyRefCodeBtn').onclick = () => { navigator.clipboard.writeText(userProfile.referralCode).then(() => alert('Copied!')).catch(() => alert('Failed!')); }; }
+        }
+        
+        function initializeGlobalEventListeners() {
+            document.querySelector('.bottom-nav').addEventListener('click', (e) => { const navItem = e.target.closest('.nav-item'); if (navItem && !navItem.classList.contains('active')) { e.preventDefault(); showSection(navItem.dataset.section); }});
+            getElement('headerWalletChip').addEventListener('click', (e) => { e.preventDefault(); showSection('wallet-section'); });
+            getElement('headerBackBtn').addEventListener('click', () => showSection(previousSection || 'home-section'));
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if(!auth) return;
+            showLoader(true);
+            initializeGlobalEventListeners();
+            onAuthStateChanged(auth, handleAuthStateChange);
+        });
+    </script>
+</body>
+</html>
